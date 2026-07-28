@@ -1,0 +1,30 @@
+index.js
+const routes = [
+  {
+    path: '/',
+    name: 'login',
+    component: login,
+  },
+  {
+    path: '/managermainmenu',
+    name: 'managermainmenu',
+    component: ManagerMainMenu,children:[
+      {
+        path: '/managermainmenu/carddata',
+        name: 'carddata',
+        component: carddata,
+      },
+
+其实这一个vue路由的原理还是很简单的就是
+
+App.vue
+<template>
+
+  <RouterView />
+  
+</template>
+其实逻辑就是实际上所有的组件全部都是就是
+根据路由地址就是放在最开始的根部的RouterView标签里面的去的
+然后就是
+然后就是所有的组件
+自己再设RouterView就是放置自己的子组件是吧

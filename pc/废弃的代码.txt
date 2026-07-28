@@ -1,0 +1,634 @@
+// 配置编辑器选项
+// const editorOptions = {
+//   theme: 'snow',
+//   modules: {
+//     toolbar: [
+//       ['bold', 'italic', 'underline'],
+//       [{ 'header': [1, 2, 3] }],
+//       [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+//       [{ 'align': [] }],
+//       ['link', 'image'],
+//       ['clean']
+//     ],
+//         // 添加 blotFormatter 模块配置
+//   },
+//   placeholder: '请输入文章内容...'
+// }
+
+
+
+const handlePaste = async (event) => {
+  const items = Array.from(event.clipboardData.items)
+  const imageItem = items.find(item => item.type.indexOf('image/') === 0)
+  
+  if (imageItem) {
+    event.preventDefault()
+    
+    try {
+      const file = imageItem.getAsFile()
+      const url = await uploadFile(file, 'image')
+      insertMedia(url, 'image')
+    } catch (error) {
+      console.error('上传失败:', error)
+    }
+  }
+}
+
+// 插入媒体到编辑器
+const insertMedia = (url, type = 'image') => {
+  if (!quillInstance) return
+  
+  const range = quillInstance.getSelection(true)
+  quillInstance.insertEmbed(range.index, type, url)
+}
+
+
+
+
+
+  { id: 'favorites', text: '我的收藏', icon: '', badge: '8' },
+  { id: 'history', text: '浏览历史', icon: '', badge: '24' },
+
+        <!-- <div class="tab-nav">
+          <el-button 
+            v-if="currentFavouriteParentId !== null" 
+            :icon="ArrowLeft" 
+            circle 
+            @click="goBack"
+            class="favourite-back-btn"
+          />
+          <button 
+            v-for="tab in favoriteTabs" 
+            :key="tab.id"
+            :class="['tab-btn', { 'active': activeFavoriteTab === tab.id }]"
+            @click="activeFavoriteTab = tab.id"
+          >
+            {{ tab.label }} ({{ tab.count }})
+          </button>
+        </div>
+        
+        
+        <div v-if="activeFavoriteTab === 'articles'" class="content-list">
+          <div 
+            v-for="item in favoriteArticles" 
+            :key="item.id"
+            class="content-item"
+            @click="handleArticleClick(item.id)"
+          >
+            <div class="content-main">
+              <div class="content-header">
+                <h3 class="content-title">{{ item.title }}</h3>
+                <span class="content-source">来源：{{ item.source }}</span>
+              </div>
+              <div class="content-excerpt">{{ item.excerpt }}</div>
+              <div class="content-meta">
+                <span class="meta-item"> {{ item.views }} 浏览</span>
+                <span class="meta-item"> {{ item.likes }} 点赞</span>
+                <span class="meta-item"> {{ item.favorites }} 收藏</span>
+                <span class="meta-item"> {{ formatDate(item.date) }}</span>
+              </div>
+            </div>
+            <div class="content-actions">
+              <button class="action-btn small" @click.stop="cancelFavorite(item.id, 'article')">
+                 取消收藏
+              </button>
+            </div>
+          </div>
+          
+          <div v-if="favoriteArticles.length === 0" class="empty-state">
+            <div class="empty-icon"></div>
+            <p class="empty-text">暂无收藏的文章</p>
+          </div>
+        </div>
+        
+        
+        <div v-else class="content-list">
+          <div 
+            v-for="column in favoriteColumns" 
+            :key="column.id"
+            class="column-item"
+            @click="handleColumnClick(column.id)"
+          >
+            <div class="column-header">
+
+              <div class="column-info">
+                <h3 class="column-title">{{ column.title }}</h3>
+                <div class="column-author">作者：{{ column.author }}</div>
+              </div>
+              <div class="column-actions">
+                <button class="action-btn small" @click.stop="cancelFavorite(column.id, 'column')">
+                   取消收藏
+                </button>
+              </div>              
+            </div>
+            <div class="column-stats">
+              <span class="stat-item"> {{ column.articleCount }} 篇文章</span>
+              <span class="stat-item"> {{ column.followers }} 关注</span>
+              <span class="stat-item"> {{ column.favorites }} 收藏</span>
+            </div>
+          </div>
+          
+          <div v-if="favoriteColumns.length === 0" class="empty-state">
+            <div class="empty-icon"></div>
+            <p class="empty-text">暂无收藏的专栏</p>
+          </div>
+        </div> -->
+
+
+      <!-- 我的收藏 -->
+      <div v-if="activeMenu === 'favorites'" class="favorites-section">
+    
+        <!-- 顶栏 -->
+        <div  class="top-bar">
+          <el-button 
+            v-if="currentFavouriteParentId !== null" 
+            :icon="ArrowLeft" 
+            circle 
+            @click="goBackForFavourites"
+            class="back-btn"
+          />
+          <div class="title-area">
+            <span class="root-title">{{ currentFavouriteRootTitle }}</span>
+          </div>
+        </div> 
+        <div class="favourites-horizontal-project-manager">
+          <!-- 中间内容容器：可滑动项目列表 -->
+          <div class="content-container" ref="contentContainer">
+            <div class="items-wrapper">
+              <ProjectItemReadOnly
+                v-for="item in currentFavouriteItems"
+                :key="item.id"
+                :item="item"
+                @click="handleFavouriteItemClick"                    
+              />
+            </div>
+          </div>
+        </div> 
+
+      </div>
+
+
+            <!-- 浏览历史 -->
+      <div v-if="activeMenu === 'history'" class="history-section">
+        <div class="section-header">
+          <h2 class="section-title">浏览历史</h2>
+          <div class="section-subtitle">最近浏览了 {{ totalHistory }} 项内容</div>
+        </div>
+        
+        <div class="history-actions">
+          <button class="action-btn" @click="clearHistory">
+             清空历史记录
+          </button>
+          <button class="action-btn" @click="toggleDateGroup">
+            {{ showDateGroup ? ' 按时间排序' : ' 按日期分组' }}
+          </button>
+        </div>
+        
+        <!-- 按日期分组显示 -->
+        <div v-if="showDateGroup" class="history-grouped">
+          <div 
+            v-for="group in groupedHistory" 
+            :key="group.date"
+            class="history-group"
+          >
+            <div class="group-header">
+              <div class="group-date">{{ group.date }}</div>
+              <div class="group-count">{{ group.items.length }} 条记录</div>
+            </div>
+            <div class="group-items">
+              <div 
+                v-for="item in group.items" 
+                :key="item.id"
+                class="history-item"
+                @click="handleHistoryItemClick(item)"
+              >
+                <div class="history-type">{{ getHistoryTypeIcon(item.type) }}</div>
+                <div class="history-content">
+                  <div class="history-title">{{ item.title }}</div>
+                  <div class="history-info">
+                    <span class="history-time">{{ formatTime(item.time) }}</span>
+                    <span v-if="item.source" class="history-source">· {{ item.source }}</span>
+                  </div>
+                </div>
+                <button class="history-remove" @click.stop="removeHistoryItem(item.id)">
+                  ×
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 按时间排序显示 -->
+        <div v-else class="history-list">
+          <div 
+            v-for="item in historyItems" 
+            :key="item.id"
+            class="history-item"
+            @click="handleHistoryItemClick(item)"
+          >
+            <div class="history-type">{{ getHistoryTypeIcon(item.type) }}</div>
+            <div class="history-content">
+              <div class="history-title">{{ item.title }}</div>
+              <div class="history-info">
+                <span class="history-date">{{ formatDate(item.time) }}</span>
+                <span class="history-time">{{ formatTime(item.time) }}</span>
+                <span v-if="item.source" class="history-source">· {{ item.source }}</span>
+              </div>
+            </div>
+            <button class="history-remove" @click.stop="removeHistoryItem(item.id)">
+              ×
+            </button>
+          </div>
+        </div>
+        
+        <div v-if="historyItems.length === 0" class="empty-state">
+          <div class="empty-icon"></div>
+          <p class="empty-text">暂无浏览记录</p>
+          <p class="empty-subtext">开始浏览内容后，这里会显示您的历史记录</p>
+        </div>
+      </div>
+
+      // 我的收藏标签页
+const activeFavoriteTab = ref('articles')
+const favoriteTabs = ref([
+  { id: 'articles', label: '文章', count: 5 },
+  { id: 'columns', label: '专栏', count: 3 }
+])
+// 计算属性
+const totalFavorites = computed(() => {
+  return favoriteArticles.value.length + favoriteColumns.value.length
+})
+const totalHistory = computed(() => {
+  return historyItems.value.length
+})
+
+const groupedHistory = computed(() => {
+  const groups = {}
+  
+  historyItems.value.forEach(item => {
+    const date = formatDate(item.time)
+    if (!groups[date]) {
+      groups[date] = []
+    }
+    groups[date].push(item)
+  })
+  
+  return Object.entries(groups)
+    .map(([date, items]) => ({ date, items }))
+    .sort((a, b) => new Date(b.date) - new Date(a.date))
+})
+
+const cancelFavorite = (id, type) => {
+  ElMessageBox.confirm('确定要取消收藏吗？', '取消收藏', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    if (type === 'article') {
+      favoriteArticles.value = favoriteArticles.value.filter(item => item.id !== id)
+    } else {
+      favoriteColumns.value = favoriteColumns.value.filter(item => item.id !== id)
+    }
+    ElMessage.success('已取消收藏')
+  })
+}
+
+// 历史记录相关方法
+const handleHistoryItemClick = (item) => {
+  ElMessage.info(`查看历史记录: ${item.title}`)
+}
+
+const removeHistoryItem = (id) => {
+  historyItems.value = historyItems.value.filter(item => item.id !== id)
+  ElMessage.success('已删除历史记录')
+}
+
+const clearHistory = () => {
+  ElMessageBox.confirm('确定要清空所有历史记录吗？', '清空历史', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    historyItems.value = []
+    ElMessage.success('历史记录已清空')
+  })
+}
+
+const toggleDateGroup = () => {
+  showDateGroup.value = !showDateGroup.value
+}
+
+const getHistoryTypeIcon = (type) => {
+  const icons = {
+    'article': '',
+    'column': '',
+    'video': '',
+    'course': ''
+  }
+  return icons[type] || ''
+}
+const formatTime = (date) => {
+  const d = new Date(date)
+  return d.toLocaleTimeString('zh-CN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  })
+}
+
+const formatRelativeTime = (dateString) => {
+  const date = new Date(dateString)
+  return formatDate(date)
+}
+const fetchMyFavouriteArticles = ()=>{
+  try{
+    const response = articleNetworkApi.getMyFavouriteArticles(userStore.userId)
+    favoriteArticles.value = response.data.myFavouriteArticles
+  }catch{
+    ElMessage.warning('loading my favourite articles is failed')
+  }
+}
+
+const fetchMyFavouriteColumns = ()=>{
+  try{
+    const response = columnNetworkApi.getMyFavouriteColumns(userStore.userId)
+    favoriteColumns.value = response.data.myFavouriteColumns
+  }catch{
+    ElMessage.warning('loading my favourite columns is failed')
+  }
+}
+const fetchMyFavouriteItems = ()=>{
+
+}
+
+  fetchMyFavouriteColumns()
+  fetchMyFavouriteArticles()
+
+// +++++++++++++++++++++++++
+// 当前所在的父节点ID，null 表示根级（Root）
+const currentFavouriteParentId = ref(null)
+const initialFavouriteItems = computed(()=>{
+
+})
+initialFavouriteItems.value = [
+  {
+    id: 'root_1',
+    title: 'Root',
+    description: '根目录',
+    type: 'column', // 根也视作专栏类型，展示
+    parentId: null,
+    
+  },
+  {
+    id: 'item_1',
+    title: 'Vue3 入门',
+    description: '学习Vue3的基础知识',
+    type: 'article',
+    parentId: 'root_1',
+  },
+  {
+    id: 'item_2',
+    title: 'Element Plus 实战',
+    description: '组件库的使用技巧',
+    type: 'article',
+    parentId: 'root_1',
+  },
+  {
+    id: 'col_1',
+    title: '前端进阶',
+    description: '深入前端技术',
+    type: 'column',
+    parentId: 'root_1',
+    childrenIds: ['col_1_item_1'],
+  },
+  {
+    id: 'col_1_item_1',
+    title: 'JavaScript 高级',
+    description: '原型链，闭包等',
+    type: 'article',
+    parentId: 'col_1',
+  },
+]
+
+
+
+// 根据当前父级ID获取子项
+const currentFavouriteItems = computed(() => {
+  return initialFavouriteItems.value.filter(item => item.parentId === currentFavouriteParentId.value)
+})
+// 获取当前显示的标题：如果是根级显示 "Root"，否则显示当前专栏的名称
+const currentFavouriteRootTitle = computed(() => {
+  if (currentFavouriteParentId.value === null) {
+    return 'Root'
+  }
+  const parent = initialFavouriteItems.value.find(item => item.id === currentFavouriteParentId.value)
+  return parent ? parent.title : 'Root'
+})
+
+// 点击项目：如果是文章，留空给父组件实现（你可以添加自己的逻辑）；如果是专栏，则进入该专栏内部
+const handleFavouriteItemClick = (item) => {
+  if (item.type === 'column') {
+    // 进入专栏，更新 currentParentId
+    currentFavouriteParentId.value = item.id
+    
+
+  } else {
+    // 文章点击，可自定义，例如弹出详情等
+    ElMessage.info(`点击了文章: ${item.title}，你可以在这里实现自定义逻辑`)
+  }
+}
+
+// 返回上级
+const goBackForFavourites = () => {
+  if (currentFavouriteParentId.value === null) return
+  // 找到当前父级的父级
+  const currentParent = initialFavouriteItems.value.find(item => item.id === currentFavouriteParentId.value)
+  if (currentParent) {
+    currentFavouriteParentId.value = currentParent.parentId
+  } else {
+    currentFavouriteParentId.value = null
+  }
+}
+
+const historyItems = ref([
+  {
+    id: 1,
+    type: 'article',
+    title: 'Vue 3响应式系统原理',
+    source: '技术文章',
+    time: new Date(Date.now() - 3600000) // 1小时前
+  },
+  {
+    id: 2,
+    type: 'column',
+    title: '前端开发指南',
+    source: '专栏',
+    time: new Date(Date.now() - 7200000) // 2小时前
+  },
+  {
+    id: 3,
+    type: 'article',
+    title: 'CSS Grid布局实战',
+    source: '教程',
+    time: new Date(Date.now() - 86400000) // 1天前
+  },
+  {
+    id: 4,
+    type: 'column',
+    title: '驾校一点通',
+    source: '专栏',
+    time: new Date(Date.now() - 172800000) // 2天前
+  },
+  {
+    id: 5,
+    type: 'article',
+    title: '科目一考试技巧',
+    source: '经验分享',
+    time: new Date(Date.now() - 172800000) // 2天前
+  }
+])
+
+
+
+
+
+
+//my favourites
+const favoriteArticles = ref([
+  {
+    id: 1,
+    title: 'React Hooks 深度解析',
+    excerpt: '全面理解React Hooks的原理和使用技巧',
+    source: '技术博客',
+    views: 2345,
+    likes: 178,
+    favorites: 89,
+    date: '2024-01-10'
+  },
+  {
+    id: 2,
+    title: 'Webpack 5 配置指南',
+    excerpt: '从零开始配置现代化Webpack构建工具',
+    source: '前端周刊',
+    views: 1567,
+    likes: 124,
+    favorites: 67,
+    date: '2024-01-09'
+  }
+])
+
+const favoriteColumns = ref([
+  {
+    id: 1,
+    title: '式之美设计模式之美设计模式之美设计模式之美设计模式之美设',
+    author: '王设计师',
+    articleCount: 15,
+    followers: 567,
+    favorites: 123
+  },
+  {
+    id: 2,
+    title: '算法训练营',
+    author: '李教授',
+    articleCount: 28,
+    followers: 892,
+    favorites: 256
+  }
+])
+
+
+    await ElMessageBox.confirm(
+      `确定拒绝 ${application.contact} 的申请吗？`,
+      '确认操作',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+    
+    application.approving = 'reject'
+    
+    let systemDiskApplyResultDTO = {
+      id: 0,
+      success: 0
+    }
+    systemDiskApplyResultDTO.id=application.id
+    systemDiskApplyResultDTO.success=0
+    const response=approveNetworkApi.handleSystemDiskApply(systemDiskApplyResultDTO)
+    
+    if(response.code==200){
+      ElMessage.warning(`已拒绝 ${application.contact} 的申请`)
+    }
+    
+
+        await ElMessageBox.confirm(
+      `确定同意 ${application.contact} 的申请吗？`,
+      '确认操作',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+    
+    application.approving = 'approve'
+    let systemDiskApplyResultDTO = {
+      id: 0,
+      success: 0
+    }
+    systemDiskApplyResultDTO.id=application.id
+    systemDiskApplyResultDTO.success=1
+    // const response=approveNetworkApi.handleSystemDiskApply(systemDiskApplyResultDTO)
+    
+    // if(response.code==200){
+    //   ElMessage.success(`已同意 ${application.contact} 的申请`)
+    // }
+    
+    // 从列表中移除或更新状态
+    const index = applications.value.findIndex(item => item.id === application.id)
+    if (index !== -1) {
+      applications.value.splice(index, 1)
+    }
+
+
+        if(currentTab.value=='systemDiskApply'){
+
+      // 从列表中移除
+      const index = diskApplications.value.findIndex(item => item.id === application.id)
+      if (index !== -1) {
+        applications.value.splice(index, 1)
+      }
+    }
+
+    if(currentTab.value=='topicPublish'){
+      const response = topicPublishApplyApi.reject()
+      // 从列表中移除
+      const index = topicApplications.value.findIndex(item => item.id === application.id)
+      if (index !== -1) {
+        applications.value.splice(index, 1)
+      }    
+    }
+
+
+    if(currentTab.value=='requirementPublish'){
+      // 从列表中移除
+      const index = requirementApplications.value.findIndex(item => item.id === application.id)
+      if (index !== -1) {
+        applications.value.splice(index, 1)
+      }    
+    } 
+
+
+        <div class="suggestions-list" v-if="suggestions.length > 0">
+      <h3>已有建议</h3>
+      <div v-for="item in suggestions" :key="item.id" class="suggestion-item">
+        <div class="suggestion-title">{{ item.title }}</div>
+        <div class="suggestion-content">{{ item.content }}</div>
+        <div class="suggestion-meta">
+          <span>类别: {{ getCategoryText(item.category) }}</span>
+          <span>状态: {{ getStatusText(item.status) }}</span>
+          <span>时间: {{ item.createTime }}</span>
+        </div>
+      </div>
+    </div>

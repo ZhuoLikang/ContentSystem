@@ -1,0 +1,19 @@
+/* 黑色旋转圈 */
+.my-black-spinner {
+  width: 40px !important;
+  height: 40px !important;
+  border: 4px solid #e0e0e0 !important;
+  border-top-color: #000000 !important;
+  border-radius: 50% !important;
+  animation: spin 0.8s linear infinite !important;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 去掉默认图标 */
+.my-loading-wrapper .el-loading-spinner .circular {
+  display: none !important;
+}

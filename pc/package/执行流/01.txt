@@ -1,0 +1,4 @@
+绑定切换方法
+const EnterPerInfoCenter = async () => {
+  router.push('/mainmenu/personinfo')
+}

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API测试页面</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 1200px; margin: 0 auto; padding: 20px; background: #f5f5f5; }
+        .section { background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h2 { color: #333; border-bottom: 2px solid #4CAF50; padding-bottom: 10px; }
+        button { background: #4CAF50; color: white; border: none; padding: 10px 20px; margin: 5px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        button:hover { background: #45a049; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        .danger { background: #f44336; }
+        .danger:hover { background: #da190b; }
+        .info { background: #2196F3; }
+        .info:hover { background: #0b7dda; }
+        pre { background: #f8f8f8; padding: 15px; border-radius: 4px; overflow-x: auto; max-height: 400px; overflow-y: auto; }
+        .success { color: #4CAF50; font-weight: bold; }
+        .error { color: #f44336; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        label { font-weight: bold; display: block; margin-top: 10px; }
+        #token { word-break: break-all; background: #e8f5e9; padding: 10px; border-radius: 4px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>🔧 知识库系统 - API测试工具</h1>
+    
+    <div class="section">
+        <h2>1. 登录测试</h2>
+        <label>用户名: <input type="text" id="username" value="admin"></label>
+        <label>密码: <input type="password" id="password" value="admin123"></label>
+        <button onclick="testLogin()">登录</button>
+        <div id="loginResult"></div>
+        <div id="token" style="display:none;"></div>
+    </div>
+
+    <div class="section">
+        <h2>2. 获取专栏列表</h2>
+        <button onclick="testGetCategories()">获取专栏</button>
+        <div id="categoryResult"></div>
+    </div>
+
+    <div class="section">
+        <h2>3. 创建内容测试</h2>
+        <label>标题: <input type="text" id="contentTitle" value="测试内容"></label>
+        <label>摘要: <input type="text" id="contentSummary" value="这是一个测试摘要"></label>
+        <label>文档内容: <textarea id="contentDocument" rows="5"><h2>测试标题</h2><p>这是一个测试文档内容</p></textarea></label>
+        <label>选择专栏: <select id="categorySelect"></select></label>
+        <label>是否公开: 
+            <select id="isPublic">
+                <option value="0">私有</option>
+                <option value="1" selected>公开</option>
+            </select>
+        </label>
+        <button onclick="testCreateContent()">创建内容</button>
+        <div id="createResult"></div>
+    </div>
+
+    <div class="section">
+        <h2>4. 查看我的内容</h2>
+        <button onclick="testGetMyContents()">获取我的内容</button>
+        <div id="myContentsResult"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+        let currentToken = '';
+
+        function showResult(elementId, success, message, data = null) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = `
+                <p class="${success ? 'success' : 'error'}">${message}</p>
+                ${data ? '<pre>' + JSON.stringify(data, null, 2) + '</pre>' : ''}
+            `;
+        }
+
+        async function apiRequest(url, options = {}) {
+            const defaultOptions = {
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(currentToken && { 'Authorization': currentToken })
+                }
+            };
+            const response = await fetch(url, { ...defaultOptions, ...options });
+            return response.json();
+        }
+
+        async function testLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const data = await apiRequest(`${API_BASE}/user/login`, {
+                    method: 'POST',
+                    body: JSON.stringify({ username, password })
+                });
+                
+                if (data.code === 200) {
+                    currentToken = data.data.token;
+                    document.getElementById('token').style.display = 'block';
+                    document.getElementById('token').innerText = 'Token: ' + currentToken.substring(0, 50) + '...';
+                    showResult('loginResult', true, '登录成功！', data.data);
+                    // 自动加载专栏
+                    await testGetCategories();
+                } else {
+                    showResult('loginResult', false, '登录失败: ' + data.message);
+                }
+            } catch (error) {
+                showResult('loginResult', false, '请求失败: ' + error.message);
+            }
+        }
+
+        async function testGetCategories() {
+            if (!currentToken) {
+                showResult('categoryResult', false, '请先登录！');
+                return;
+            }
+
+            try {
+                const data = await apiRequest(`${API_BASE}/category/flat`);
+                
+                if (data.code === 200) {
+                    showResult('categoryResult', true, `获取成功！共 ${data.data.length} 个专栏`, data.data);
+                    
+                    // 填充下拉框
+                    const select = document.getElementById('categorySelect');
+                    select.innerHTML = '';
+                    data.data.forEach(cat => {
+                        const option = document.createElement('option');
+                        option.value = cat.id;
+                        option.textContent = cat.name;
+                        select.appendChild(option);
+                    });
+                } else {
+                    showResult('categoryResult', false, '获取失败: ' + data.message);
+                }
+            } catch (error) {
+                showResult('categoryResult', false, '请求失败: ' + error.message);
+            }
+        }
+
+        async function testCreateContent() {
+            if (!currentToken) {
+                showResult('createResult', false, '请先登录！');
+                return;
+            }
+
+            const title = document.getElementById('contentTitle').value;
+            const summary = document.getElementById('contentSummary').value;
+            const documentContent = document.getElementById('contentDocument').value;
+            const categoryId = document.getElementById('categorySelect').value;
+            const isPublic = parseInt(document.getElementById('isPublic').value);
+
+            if (!title || !documentContent || !categoryId) {
+                showResult('createResult', false, '请填写完整信息！');
+                return;
+            }
+
+            const contentData = {
+                title,
+                summary,
+                document: documentContent,
+                categoryId: parseInt(categoryId),
+                isPublic
+            };
+
+            try {
+                const data = await apiRequest(`${API_BASE}/content`, {
+                    method: 'POST',
+                    body: JSON.stringify(contentData)
+                });
+                
+                if (data.code === 200) {
+                    showResult('createResult', true, '创建成功！', data.data);
+                } else {
+                    showResult('createResult', false, '创建失败: ' + data.message, data);
+                }
+            } catch (error) {
+                showResult('createResult', false, '请求失败: ' + error.message);
+            }
+        }
+
+        async function testGetMyContents() {
+            if (!currentToken) {
+                showResult('myContentsResult', false, '请先登录！');
+                return;
+            }
+
+            try {
+                const data = await apiRequest(`${API_BASE}/content/my-created?pageNum=1&pageSize=10`);
+                
+                if (data.code === 200) {
+                    showResult('myContentsResult', true, `获取成功！共 ${data.data.length} 条内容`, data.data);
+                } else {
+                    showResult('myContentsResult', false, '获取失败: ' + data.message);
+                }
+            } catch (error) {
+                showResult('myContentsResult', false, '请求失败: ' + error.message);
+            }
+        }
+
+        // 页面加载时自动测试登录
+        window.onload = function() {
+            console.log('测试页面已加载');
+        };
+    </script>
+</body>
+</html>

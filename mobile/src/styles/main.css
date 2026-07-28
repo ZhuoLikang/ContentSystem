@@ -1,0 +1,243 @@
+/* 移动端基础样式 */
+:root {
+  --primary-color: #409EFF;
+  --success-color: #67C23A;
+  --warning-color: #E6A23C;
+  --danger-color: #F56C6C;
+  --bg-color: #f5f5f5;
+  --text-primary: #303133;
+  --text-regular: #606266;
+  --text-secondary: #909399;
+  --border-color: #dcdfe6;
+  --header-height: 56px;
+  --tab-height: 50px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--bg-color);
+}
+
+/* 隐藏滚动条但保持滚动功能 */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 富文本内容样式 */
+.rich-content {
+  padding: 12px;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text-primary);
+  background: #fff;
+}
+
+.rich-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin: 10px 0;
+}
+
+.rich-content p {
+  margin-bottom: 12px;
+}
+
+.rich-content h1, .rich-content h2, .rich-content h3 {
+  margin: 16px 0 12px;
+  font-weight: 600;
+}
+
+.rich-content ul, .rich-content ol {
+  padding-left: 24px;
+  margin-bottom: 12px;
+}
+
+.rich-content li {
+  margin-bottom: 6px;
+}
+
+.rich-content pre {
+  background: #f4f4f4;
+  padding: 12px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+.rich-content code {
+  font-family: 'Courier New', monospace;
+  background: #f0f0f0;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+/* 动画 */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.slide-enter-active,
+.slide-leave-active {
+  transition: all 0.3s ease;
+}
+
+.slide-enter-from {
+  transform: translateX(100%);
+  opacity: 0;
+}
+
+.slide-leave-to {
+  transform: translateX(-100%);
+  opacity: 0;
+}
+
+/* 面包屑样式优化 */
+.breadcrumb-container {
+  padding: 12px 16px;
+  background: #fff;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.breadcrumb-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.breadcrumb-item .el-icon {
+  color: var(--text-secondary);
+}
+
+/* 文件夹卡片样式 */
+.folder-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.folder-card:active {
+  transform: scale(0.98);
+  background: #f5f5f5;
+}
+
+.folder-card .icon {
+  font-size: 32px;
+  color: var(--primary-color);
+}
+
+.folder-card .info {
+  flex: 1;
+  overflow: hidden;
+}
+
+.folder-card .name {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.folder-card .count {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.folder-card .arrow {
+  color: var(--text-secondary);
+}
+
+/* 内容卡片样式 */
+.content-card {
+  background: #fff;
+  border-radius: 12px;
+  margin: 8px 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.content-card .doc-section {
+  padding: 16px;
+}
+
+.content-card .video-section {
+  border-top: 8px solid var(--bg-color);
+}
+
+.content-card .section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 视频播放器样式 */
+.video-container {
+  position: relative;
+  width: 100%;
+  background: #000;
+}
+
+.video-container video {
+  width: 100%;
+  display: block;
+}
+
+.video-placeholder {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #1a1a1a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #666;
+  gap: 12px;
+}
+
+.video-placeholder .el-icon {
+  font-size: 48px;
+}
+
+/* 空状态样式 */
+.empty-state {
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.empty-state .el-icon {
+  font-size: 64px;
+  color: #dcdfe6;
+  margin-bottom: 16px;
+}
+
+.empty-state p {
+  font-size: 14px;
+}

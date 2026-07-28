@@ -1,0 +1,46 @@
+# ========== Node ==========
+node_modules/
+dist/
+*.map
+
+# ========== Java ==========
+target/
+*.class
+*.jar
+*.war
+
+# ========== IDE ==========
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+
+# ========== OS ==========
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# ========== Logs ==========
+*.log
+logs/
+
+# ========== Env ==========
+.env
+.env.local
+.env.*.local
+
+# ========== Uploads ==========
+backend/uploads/
+backend/data/uploads/
+
+# ========== Build ==========
+build/
+out/
+
+# ========== Others ==========
+.codebuddy/
+*.pid
+*.seed
+*.pid.lock

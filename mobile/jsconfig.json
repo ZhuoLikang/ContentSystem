@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    // ✅ 启用这些选项
+    "checkJs": true,           // 检查 JavaScript 文件
+    "strict": false,            // 启用所有严格检查
+    "noImplicitAny": false,     // 不允许隐式 any
+    // "noUnusedLocals": true,    // 检测未使用的局部变量
+    // "noUnusedParameters": true // 检测未使用的参数
+  },
+  "exclude": ["node_modules", "dist"],
+  "include": ["src/**/*.js", "src/**/*.vue"]  // 指定检查的文件
+}

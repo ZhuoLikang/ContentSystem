@@ -1,0 +1,607 @@
+<template>
+  <div class="application-list">
+    <div class="list-container">
+      <div class="title-container">
+        <h3 class="list-title">申请列表</h3>
+      </div>
+      <div class="tab-buttons">
+        <button 
+          class="tab-btn" 
+          :class="{ active: currentTab === 'systemDiskApply' }"
+          @click=" currentTab = 'systemDiskApply'"
+        >
+          系统盘申请
+        </button>        
+        <button 
+          class="tab-btn" 
+          :class="{ active: currentTab === 'articlePublish' }"
+          @click="currentTab = 'articlePublish'"
+        >
+          文章发布申请
+        </button>
+        <button 
+          class="tab-btn" 
+          :class="{ active: currentTab === 'viewPublish' }"
+          @click="currentTab = 'viewPublish'"
+        >
+          看法发布申请
+        </button>
+        <button 
+          class="tab-btn" 
+          :class="{ active: currentTab === 'topicPublish' }"
+          @click="currentTab = 'topicPublish'"
+        >
+          话题发布申请
+        </button>   
+        <button 
+          class="tab-btn" 
+          :class="{ active: currentTab === 'requirementPublish' }"
+          @click="currentTab = 'requirementPublish'"
+        >
+          需求发布申请
+        </button>             
+      </div>        
+      
+      <div class="application-items">
+        <div 
+          v-if="currentTab==='systemDiskApply'"
+          v-for="application in sortedDiskApplications" 
+          :key="application.id" 
+          class="application-item"
+          @mouseenter="application.showActions = true"
+          @mouseleave="application.showActions = false"
+        >
+          <div class="application-content">
+            <div class="application-reason">
+              <!-- <span class="label">申请理由：</span> -->
+              <span class="value">{{ application.reason }}</span>
+            </div>
+            <div class="application-info">
+              <div class="info-item">
+                <span class="label">联系方式：</span>
+                <span class="value">{{ application.contact }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">申请时间：</span>
+                <span class="value">{{ application.time }}</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="application-actions" :class="{ 'show': application.showActions }">
+            <div class="button-container">
+              <el-button 
+                type="success" 
+                size="small"
+                :loading="application.approving === 'approve'"
+                @click="handleApprove(application)"
+              >
+                同意
+              </el-button>
+              <el-button 
+                type="danger" 
+                size="small"
+                :loading="application.approving === 'reject'"
+                @click="handleReject(application)"
+              >
+                拒绝
+              </el-button>
+            </div>
+          </div>
+        </div>
+
+        <div 
+          v-if="currentTab==='articlePublish'"
+          v-for="application in sortedArticleApplications" 
+          :key="application.id" 
+          class="application-item"
+          @click="enterArticleChecking(application)"
+          @mouseenter="application.showActions = true"
+          @mouseleave="application.showActions = false"
+        >
+          <div class="application-content">
+            <div class="application-reason">
+              <!-- <span class="label">申请理由：</span> -->
+              <span class="value">{{ application.title }}</span>
+            </div>
+            <div class="application-info">
+              <div class="info-item">
+                <span class="label">申请时间：</span>
+                <span class="value">{{ application.time }}</span>
+              </div>
+            </div>
+          </div>
+        
+        </div>
+
+
+        <div 
+          v-if="currentTab==='topicPublish'"
+          v-for="application in sortedTopicApplications" 
+          :key="application.id" 
+          class="application-item"
+        >
+          <div class="application-content">
+            <div class="application-reason">
+              <!-- <span class="label">申请理由：</span> -->
+              <span class="value">{{ application.content }}</span>
+            </div>
+            <div class="application-info">
+              <div class="info-item">
+                <span class="label">申请时间：</span>
+                <span class="value">{{ application.time }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="application-actions" :class="{ 'show': application.showActions }">
+            <div class="button-container">
+              <el-button 
+                type="success" 
+                size="small"
+                :loading="application.approving === 'approve'"
+                @click="handleApprove(application)"
+              >
+                同意
+              </el-button>
+              <el-button 
+                type="danger" 
+                size="small"
+                :loading="application.approving === 'reject'"
+                @click="handleReject(application)"
+              >
+                拒绝
+              </el-button>
+            </div>
+          </div>        
+        </div>
+        
+        <div 
+          v-if="currentTab==='viewPublish'"
+          v-for="application in sortedArticleApplications" 
+          :key="application.id" 
+          class="application-item"
+          @click="enterArticleChecking(application)"
+          @mouseenter="application.showActions = true"
+          @mouseleave="application.showActions = false"
+        >
+          <div class="application-content">
+            <div class="application-reason">
+              <!-- <span class="label">申请理由：</span> -->
+              <span class="value">{{ application.title }}</span>
+            </div>
+            <div class="application-info">
+              <div class="info-item">
+                <span class="label">申请时间：</span>
+                <span class="value">{{ application.time }}</span>
+              </div>
+            </div>
+          </div>
+        
+        </div>
+
+        <div 
+          v-if="currentTab==='requirementPublish'"
+          v-for="application in sortedArticleApplications" 
+          :key="application.id" 
+          class="application-item"
+          @click="enterArticleChecking(application)"
+        >
+          <div class="application-content">
+            <div class="application-reason">
+              <!-- <span class="label">申请理由：</span> -->
+              <span class="value">{{ application.title }}</span>
+            </div>
+            <div class="application-info">
+              <div class="info-item">
+                <span class="label">申请时间：</span>
+                <span class="value">{{ application.time }}</span>
+              </div>
+            </div>
+          </div>
+        
+        </div>        
+        <!-- <div v-if="sortedApplications.length === 0" class="empty-state">
+          <el-empty description="暂无申请记录" />
+        </div> -->
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+
+
+const currentTab =ref('systemDiskApply')
+const sortedDiskApplications = ref([])
+const sortedArticleApplications = ref([])
+// 申请数据
+const applications = ref([
+  {
+    id: 1,
+    reason: '需要安装大型开发工具和数据库，当前系统盘空间不足',
+    contact: '13812345678',
+    time: '2024-01-15 14:30:25',
+    status: 'pending',
+    showActions: false,
+    approving: null
+  },
+  {
+    id: 2,
+    reason: '用于部署测试环境和缓存服务，需要额外的存储空间',
+    contact: 'zhangsan@example.com',
+    time: '2024-01-15 10:15:42',
+    status: 'pending',
+    showActions: false,
+    approving: null
+  },
+  {
+    id: 3,
+    reason: '项目需要安装Docker和多个容器镜像，现有空间不足',
+    contact: '13898765432',
+    time: '2024-01-14 22:45:18',
+    status: 'pending',
+    showActions: false,
+    approving: null
+  },
+  {
+    id: 4,
+    reason: '需要存储大量日志文件和数据分析结果',
+    contact: 'lisi@example.com',
+    time: '2024-01-14 16:20:33',
+    status: 'pending',
+    showActions: false,
+    approving: null
+  },
+  {
+    id: 5,
+    reason: '用于安装机器学习框架和数据集，需要较大存储空间',
+    contact: '13900123456',
+    time: '2024-01-13 09:05:17',
+    status: 'pending',
+    showActions: false,
+    approving: null
+  },
+  {
+    id: 6,
+    reason: '用于安装机器学习框架和数据集，需要较大存储空间',
+    contact: '13900123456',
+    time: '2024-01-13 09:05:17',
+    status: 'pending',
+    showActions: false,
+    approving: null
+  },
+  {
+    id: 4,
+    reason: '需要存储大量日志文件和数据分析结果',
+    contact: 'lisi@example.com',
+    time: '2024-01-14 16:20:33',
+    status: 'pending',
+    showActions: false,
+    approving: null
+  },
+  {
+    id: 5,
+    reason: '用于安装机器学习框架和数据集，需要较大存储空间',
+    contact: '13900123456',
+    time: '2024-01-13 09:05:17',
+    status: 'pending',
+    showActions: false,
+    approving: null
+  },
+  {
+    id: 6,
+    reason: '用于安装机器学习框架和数据集，需要较大存储空间',
+    contact: '13900123456',
+    time: '2024-01-13 09:05:17',
+    status: 'pending',
+    showActions: false,
+    approving: null
+  }     
+])
+
+// 按时间倒序排序（最新的在前）
+const sortedApplications = computed(() => {
+  return [...applications.value].sort((a, b) => {
+    return new Date(b.time) - new Date(a.time)
+  })
+})
+
+// 处理同意
+const handleApprove = async (application) => {
+  try {
+    await ElMessageBox.confirm(
+      `确定同意 ${application.contact} 的申请吗？`,
+      '确认操作',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+    
+    application.approving = 'approve'
+    let systemDiskApplyResultDTO = {
+      id: 0,
+      success: 0
+    }
+    systemDiskApplyResultDTO.id=application.id
+    systemDiskApplyResultDTO.success=1
+    // const response=approveNetworkApi.handleSystemDiskApply(systemDiskApplyResultDTO)
+    
+    // if(response.code==200){
+    //   ElMessage.success(`已同意 ${application.contact} 的申请`)
+    // }
+    
+    // 从列表中移除或更新状态
+    const index = applications.value.findIndex(item => item.id === application.id)
+    if (index !== -1) {
+      applications.value.splice(index, 1)
+    }
+    
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error('操作失败，请重试')
+    }
+  } finally {
+    application.approving = null
+  }
+}
+
+// 处理拒绝
+const handleReject = async (application) => {
+  try {
+    await ElMessageBox.confirm(
+      `确定拒绝 ${application.contact} 的申请吗？`,
+      '确认操作',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+    
+    application.approving = 'reject'
+    
+    let systemDiskApplyResultDTO = {
+      id: 0,
+      success: 0
+    }
+    systemDiskApplyResultDTO.id=application.id
+    systemDiskApplyResultDTO.success=0
+    const response=approveNetworkApi.handleSystemDiskApply(systemDiskApplyResultDTO)
+    
+    if(response.code==200){
+      ElMessage.warning(`已拒绝 ${application.contact} 的申请`)
+    }
+    
+    // 从列表中移除
+    const index = applications.value.findIndex(item => item.id === application.id)
+    if (index !== -1) {
+      applications.value.splice(index, 1)
+    }
+    
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error('操作失败，请重试')
+    }
+  } finally {
+    application.approving = null
+  }
+}
+
+
+const enterArticleChecking = (application)=>{
+  localStorage.setItem('currentCheckingArticleId',application.articleId)
+  window.open('')
+}
+</script>
+
+<style scoped>
+.application-list {
+  /* background-color: #f5f7fa; */
+  padding: 20px;
+  padding-top: 0px;
+  
+  min-height: 500px;
+  width: 80%;
+  margin: 0 auto;
+  /* margin-top: 2vh; */
+  margin-top: 15px;
+  
+
+  
+}
+
+.list-container {
+  max-width: 900px;
+  margin: 0 auto;
+  background-color: #ffffff;
+  border-radius: 8px;
+  /* box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1); */
+  border: palegreen 1px solid;
+
+  /* overflow: hidden; */
+  
+}
+
+.list-title {
+  font-size: 20px;
+  font-weight: 500;
+  color: #303133;
+  margin: 0 auto;
+  padding: 20px 24px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #ebeef5;
+  background-color: #ffffff;
+}
+
+
+
+
+.title-container{
+  display: flex;
+  justify-content: center;
+}
+
+.tab-buttons {
+  display: flex;
+  width: 80%;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 10px;
+  margin: 0 auto;
+}
+
+.tab-btn {
+  padding: 10px 30px;
+  font-size: 13px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: #666;
+  border-radius: 6px 6px 0 0;
+  transition: all 0.2s;
+}
+
+.tab-btn:hover {
+  background-color: #f5f5f5;
+}
+
+.tab-btn.active {
+  color: #2d7aff;
+  font-weight: bold;
+  /* border-bottom: 3px solid #2d7aff; */
+  margin-bottom: -5px;
+}
+.application-items {
+  max-height: 600px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  
+}
+
+.application-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid #ebeef5;
+  transition: all 0.3s ease;
+  
+  /* width: 100%; */
+}
+
+.application-item:hover {
+  background-color: #fafafa;
+  transform: translateX(2px);
+}
+
+.application-content {
+  width: 70%;
+  margin-right: 20px;
+}
+
+.application-reason {
+  margin-bottom: 12px;
+}
+
+.application-reason .label,
+.info-item .label {
+  font-size: 13px;
+  color: #909399;
+  font-weight: 500;
+  display: inline-block;
+  min-width: 70px;
+}
+
+.application-reason .value {
+  font-size: 14px;
+  color: #303133;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.application-info {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.info-item .value {
+  font-size: 13px;
+  color: #606266;
+}
+
+.application-actions {
+
+  display: flex;
+  gap: 12px;
+  width: 30%;
+  opacity: 0;
+
+  transition: all 0.3s ease;
+  justify-content: center;
+}
+
+.application-actions.show {
+  opacity: 1;
+
+}
+
+.empty-state {
+  padding: 40px;
+  text-align: center;
+}
+
+/* 滚动条样式 */
+/* .application-items::-webkit-scrollbar {
+  width: 6px;
+}
+
+.application-items::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.application-items::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.application-items::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+} */
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .application-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  
+  .application-content {
+    margin-right: 0;
+    width: 100%;
+  }
+  
+  .application-info {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .application-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  
+  .application-actions.show {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+</style>
