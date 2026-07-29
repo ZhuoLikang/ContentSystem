@@ -1,5 +1,0 @@
-v-if使用
-很简单就是
-v-if = "currentDetail"
- <div v-if="currentDetail" class="detail-content">
- const currentDetail = ref(null)
